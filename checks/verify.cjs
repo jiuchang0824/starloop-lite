@@ -1,0 +1,43 @@
+// node checks/verify.cjs — run from any directory, no packages required.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const assert=require('node:assert/strict'),crypto=require('node:crypto');
+const read=file=>fs.readFileSync(path.join(__dirname,'..',file));
+const text=file=>read(file).toString();
+const html=text('index.html'),scripts=['tour','desk','engine','player','transport'];
+const player=text('player.js'),tour=text('tour.js');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length);
+for(const tag of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+ const target=tag[1];
+ if(target.startsWith('#'))assert(ids.includes(target.slice(1)),target);
+ else assert(read(target).length>0,target);
+}
+for(const n of scripts)new vm.Script(text(n+'.js'),{filename:n+'.js'});
+for(const name of ['canvas','desk','tour']){
+ const css=text(name+'.css');
+ for(const u of css.matchAll(/url\(["']?([^)"']+)/g))assert(read(u[1]).length);
+ assert.equal(css.split('{').length,css.split('}').length);
+}
+const keys=[...tour.matchAll(/\['([A-E]\d\d(?:-[PU])?)',/g)].map(x=>x[1]);
+assert.equal(new Set(keys).size,20);
+for(const key of new Set(keys))assert.equal(read('assets/'+key+'.webp').toString('ascii',8,12),'WEBP');
+for(let i=0;i<8;i++)assert(read('assets/sheet'+i+'.webp').length);
+for(let i=0;i<9;i++){
+ const mesh=read('assets/m'+i+'.mesh'),n=mesh.readUInt16LE(0),start=2+10*n;
+ assert(start<mesh.length);
+ assert.equal((mesh.length-start)%6,0);
+ for(let off=start;off<mesh.length;off+=2)assert(mesh.readUInt16LE(off)<n);
+ if(i!==6)for(const key of ['still','m'])assert(read('assets/'+key+i+'.webp').length);
+}
+const config=str=>JSON.parse(str.match(/const config = (\{"base":[^\n]+\});/)[1]);
+const web=config(player),standalone=config(text('play/index.html'));
+assert.deepEqual(web,{...standalone,base:'play/'});
+assert.equal(web.options.productVersion,'1.0.54');
+const parts=web.files.flatMap(f=>f.parts);
+assert.equal(parts.length,15);
+for(const p of parts){
+ const raw=read('play/'+p.name);
+ assert.equal(raw.length,p.size);
+ assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),p.sha);
+}
+console.log('OK — 20 cards, 8 character sheets, 9 meshes and '+parts.length+' B54 parts ('+parts.reduce((a,p)=>a+p.size,0)+' bytes).');
