@@ -142,6 +142,10 @@ function createTransport(config,progress,fail) {
   closed=true;controller.abort();releasePool(false);files.clear();
   for(const {state} of parts){state.ready.clear();if(state.next<state.n)state.s.error(Error('Cancelled'))}
  }
+ // If Pages stalls, read the exact same published asset from this release's GitHub commit.
+ // Use a second connection only on a stalled request. Never trust a response without its digest.
+ const alternate=!local && location.hostname==='jiuchang0824.github.io' && globalThis.crypto?.subtle &&
+    'https://raw.githubusercontent.com/jiuchang0824/starloop-lite/22b559bfa9f60ea3bff9cebd61230566cad6e856/play/';
  async function download(task,attempt){
   const {part}=task;
   if(local){
@@ -156,31 +160,58 @@ function createTransport(config,progress,fail) {
   }
   const token=new AbortController(),stop=()=>token.abort();
   controller.signal.addEventListener('abort',stop,{once:true});
-  let timer;
-  function renew(){clearTimeout(timer);timer=setTimeout(stop,45000)}
-  renew();
-  try{
-   const response=await nativeFetch(url(part.name)+(attempt?'?retry='+attempt:''),{signal:token.signal,cache:attempt?'reload':'force-cache',priority:part.priority||'auto'});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   if(!response.body?.getReader){const data=new Uint8Array(await response.arrayBuffer());update(task,data.length);return data}
-   const input=response.body.getReader(),result=new Uint8Array(part.size);
-   let at=0;
-   for(;;){
-    const {done,value}=await input.read();
-    if(done)break;
-    result.set(value,at);at+=value.byteLength;
-    update(task,at);renew()
+  let alarm,beginFallback,started=false;
+  const delayed=new Promise(resolve=>{beginFallback=resolve});
+  function fallback(){if(!started){started=true;beginFallback()}}
+  function tick(n,mirror){
+   if(token.signal.aborted)return;
+   if(n>task.received)update(task,n);
+   if(!mirror&&alternate&&!started){
+    clearTimeout(alarm);alarm=setTimeout(fallback,10000)
    }
-   if(at!==part.size)throw Error('Incomplete response');
-   return result
-  }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',stop)}
+  }
+  async function readPart(mirror){
+   const address=(mirror?alternate+part.name:url(part.name))+(attempt?'?retry='+attempt:'');
+   const request=new AbortController(),cancel=()=>request.abort();
+   if(token.signal.aborted)throw Error('Cancelled');
+   token.signal.addEventListener('abort',cancel,{once:true});
+   let timer;
+   function renew(n){clearTimeout(timer);timer=setTimeout(cancel,35000);tick(n,mirror)}
+   renew(0);
+   try{
+    const response=await nativeFetch(address,{signal:request.signal,cache:attempt?'reload':'force-cache',
+     priority:part.priority||'auto',...(mirror?{credentials:'omit',referrerPolicy:'no-referrer'}:{})});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    let result;
+    if(!response.body?.getReader){
+     result=new Uint8Array(await response.arrayBuffer());tick(result.length,mirror)
+    }else{
+     const input=response.body.getReader();result=new Uint8Array(part.size);
+     let at=0;
+     for(;;){
+      const {done,value}=await input.read();
+      if(done)break;
+      result.set(value,at);at+=value.byteLength;
+      renew(at)
+     }
+     if(at!==part.size)throw Error('Incomplete response')
+    }
+    await verify(result,part.sha,part.size);
+    return result
+   }finally{clearTimeout(timer);token.signal.removeEventListener('abort',cancel)}
+  }
+  try{
+   if(!alternate)return await readPart(false);
+   const primary=readPart(false).catch(error=>{fallback();throw error});
+   return await Promise.any([primary,delayed.then(()=>readPart(true))])
+  }finally{stop();clearTimeout(alarm);controller.signal.removeEventListener('abort',stop)}
  }
  async function processPart(task){
   const {part,i,state}=task;
   for(let attempt=0;!closed;attempt++){
    try{
     const bytes=await download(task,attempt);
-    await verify(bytes,part.sha,part.size);
+    if(local)await verify(bytes,part.sha,part.size);
     if(closed)return;
     const output=await decode(bytes,part);
     await verify(output,part.hash,part.length);
@@ -264,7 +295,13 @@ function createTransport(config,progress,fail) {
   done=true;clearInterval(interval);transport.close();cover.hidden=true;
   performance.mark?.('starloop-ready');
   if(state)state.textContent='游戏已就绪';
-  if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true})
+  if(!document.querySelector('dialog[open]'))canvas.focus({preventScroll:true});
+  // The optional deep link uses the original HomeMenu callback after the scene's first frames.
+  if(!config.inline && location.hash==='#practice'){
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    try{runtime.SendMessage('Start Game','StartPractice')}catch(error){console.warn('Use the practice button to enter',error)}
+   }))
+  }
  }
  start().catch(e=>fail('游戏启动失败，请使用新版 Chrome 或 Safari 打开。',e));
 })();
