@@ -1,6 +1,6 @@
 (()=>{
 const byId=id=>document.getElementById(id);
-const dialog=byId('dialog'),content=byId('content'),canvas=byId('unity-canvas'),stage=byId('stage'),desk=byId('desk');
+const dialog=byId('dialog'),content=byId('content'),canvas=byId('unity-canvas'),stage=byId('stage'),desk=byId('workbench');
 const missions=[
  {"name":"基地守卫","goal":"保护基地，坚持到倒计时结束。","time":40,"waves":3,"score":"基地剩余耐久 ≥ 85%"},
  {"name":"赏金追击","goal":"识破赏金怪，在它们撤离前将其击败并收集金币。","time":60,"waves":5,"score":"回收至少 10 份赏金"},
@@ -58,11 +58,11 @@ function show(name){
    input.oninput=()=>{notes=input.value;try{localStorage.setItem(noteKey,notes);persisted=true}catch{persisted=false}feedback()};
    feedback();input.focus()
  }else if(name==='keys'){
-   modal('工作台快捷键',[['放大或还原游戏','F'],['关闭面板或退出放大','Esc'],['打开玩法指南','?']].map(([k,v])=>'<div class="row">'+k+'<kbd>'+v+'</kbd></div>').join(''));
+   modal('试玩快捷键',[['放大或还原游戏','F'],['关闭面板或退出放大','Esc'],['打开玩法指南','?']].map(([k,v])=>'<div class="row">'+k+'<kbd>'+v+'</kbd></div>').join(''));
  }else if(name==='about'){
    modal('关于星轨计划',info('Starloop · Build 54','一款用轨道规划列车路线的塔防游戏。列车沿闭环巡航，你负责瞄准怪物、选择补给，保护星球基地。')+info('网页试玩','原版 Unity WebGL 预设战场，支持鼠标和触屏。实体 AR 玩法需要配合手机 App 使用。'));
  }else if(name==='faq'){
-   modal('常见问题',info('为什么游戏还没打开？','首页会预载约 52 MB 的游戏资源，接近工作台时启动游戏。首次打开可能需要几分钟。加载失败时，点「重新载入」重试。')+info('为什么不能开始战斗？','先选「预设战场」。如果调整过轨道，检查每个接点是否相连，或点击「恢复预设」。')+info('如何在手机上操作？','将手机横过来，点击「放大试玩」。点击画面上方的「退出放大」返回。'));
+   modal('常见问题',info('为什么游戏还没打开？','首页会预载约 52 MB 的游戏资源，滑到试玩画面并停稳后，游戏会自动启动。首次打开可能需要几分钟。加载失败时，点「重新载入」重试。')+info('为什么不能开始战斗？','先选「预设战场」。如果调整过轨道，检查每个接点是否相连，或点击「恢复预设」。')+info('如何在手机上操作？','将手机横过来，点击「放大试玩」。点击画面上方的「退出放大」返回。'));
  }
 }
 document.querySelectorAll('button[data-panel]').forEach(b=>b.onclick=()=>show(b.dataset.panel));
@@ -74,7 +74,7 @@ byId('refreshBtn').onclick=()=>{
 };
 
 const share=byId('shareBtn');
-share.setAttribute('aria-label','复制工作台链接');
+share.setAttribute('aria-label','复制试玩链接');
 share.title=share.getAttribute('aria-label');
 
 share.onclick=async()=>{

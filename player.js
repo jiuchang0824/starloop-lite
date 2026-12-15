@@ -7,9 +7,9 @@
    hint.textContent=label;
    meter.style.setProperty('--progress',pct+'%');
    meter.parentElement.title=label;
-   meter.parentElement.setAttribute('aria-label','试玩工作台 · '+label);
+   meter.parentElement.setAttribute('aria-label','游戏试玩 · '+label);
  }
- let preparing=true,launched=false;
+ let preparing=true,launched=false,settle=()=>{};
  let done=false,failed=false,updated=Date.now(),lastFrame=0,unpacked=false,transport;
  const shortcut=document.querySelector('#practice'), quickLabel=element('quickLabel');
  let wantsPractice=location.hash==='#practice', player=null;
@@ -56,11 +56,15 @@
   if(failed||done)return;
   if(staged){
    preparing=false;announce('资源已备好',100);
-   show('资源已备好',92,'正在等待进入工作台');return
+   show('资源已备好',92,'进入试玩区后自动启动');settle();return
   }
   const now=Date.now();if(now-lastFrame<90&&!ready)return;
   lastFrame=now;
   const pct=Math.min(99,Math.floor(loaded*100/total));
+  if(!launched&&!preparing){
+   if(ready){unpacked=true;performance.mark?.('starloop-assets-ready')}
+   return
+  }
   announce(ready||launched&&loaded===total?'正在启动游戏':'试玩资源 '+pct+'%',ready?100:pct);
   if(ready){
    unpacked=true;performance.mark?.('starloop-assets-ready');
@@ -76,20 +80,55 @@
   const enter=()=>{
     if(launched||failed)return;
     launched=true;
-    if(!preparing){show('正在启动游戏',92,'正在解压场景');announce('正在启动游戏',100)}
+    performance.mark?.('starloop-unity-start');
+    if(!preparing){show('正在启动游戏',unpacked?95:92,unpacked?'正在准备画面':'正在解压场景');announce('正在启动游戏',100)}
     transport.activate();
     launch().catch(e=>fail('游戏启动失败，请使用新版 Chrome 或 Safari 打开。',e))
   };
-  if('IntersectionObserver' in window){
-   const near=new IntersectionObserver(entries=>{
-    if(entries.some(e=>e.isIntersecting)){near.disconnect();enter()}
-   },{rootMargin:'0px 0px 270px'});
-   near.observe(area)
-  }else enter();
-  document.querySelectorAll('a[href="#workbench"],#practice,#full').forEach(el=>el.addEventListener('click',enter));
-  if(['#practice','#play','#workbench'].includes(location.hash)){
-    area.scrollIntoView({behavior:'instant'});enter()
+  // Stage compressed chunks on arrival, then wait for the scroll to settle.
+  const lastArticle=element('system'),stage=element('stage');
+  const canPrime=(navigator.hardwareConcurrency||0)>=6&&(navigator.deviceMemory??8)>=6&&
+    (navigator.maxTouchPoints||0)<2&&typeof Worker==='function';
+  let inView=false,near=false,primed=false,timer=0,observer,epoch=0;
+  function stop(){
+   clearTimeout(timer);observer?.disconnect();
+   window.removeEventListener?.('scroll',settle);
+   window.removeEventListener?.('resize',settle);
+   document.removeEventListener?.('visibilitychange',settle)
   }
+  settle=()=>{
+   const tick=++epoch;
+   clearTimeout(timer);
+   if(launched||failed){stop();return}
+   if(!observer){
+    const b=stage.getBoundingClientRect();inView=b.top<innerHeight&&b.bottom>0
+   }
+   if(document.hidden||!(inView||(canPrime&&near&&!primed&&!preparing)))return;
+   timer=setTimeout(()=>requestAnimationFrame(()=>{
+    if(tick!==epoch||document.hidden||failed||launched)return;
+    if(inView){stop();enter()}
+    else if(near&&canPrime&&!primed&&!preparing){
+     primed=true;transport.activate(true)
+    }
+   }),inView?190:300)
+  };
+  if('IntersectionObserver' in window){
+   observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+     if(e.target===lastArticle)near=e.isIntersecting;
+     else inView=e.isIntersecting
+    }
+    settle()
+   });
+   if(canPrime)observer.observe(lastArticle);
+   observer.observe(stage)
+  }
+  window.addEventListener('scroll',settle,{passive:true});
+  window.addEventListener('resize',settle);
+  document.addEventListener('visibilitychange',settle);
+  document.querySelectorAll('#practice,#full').forEach(el=>el.addEventListener('click',()=>{stop();enter()},{once:true}));
+  if(['#practice','#play','#workbench'].includes(location.hash))area.scrollIntoView({behavior:'instant'});
+  if(!observer)settle()
  }
  async function launch(){
   const options={...config.options,...transport.paths,

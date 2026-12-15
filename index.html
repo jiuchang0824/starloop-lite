@@ -8,6 +8,8 @@
 <meta name="description" content="把桌上的轨道卡拼成环线，让星际列车保卫基地。体验铺轨，探索角色和卡牌，在线试玩《星轨计划》。">
 <link rel="icon" href="icon.webp">
 <link rel="preload" as="image" href="assets/island.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff" href="fonts/StarloopText.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="fonts/StarloopTitle.woff" crossorigin>
 <link rel="stylesheet" href="canvas.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="tour.css">
 </head>
 <body>
@@ -38,10 +40,10 @@
 <aside class="side">
 <a class="symbol" href="#home" aria-label="星轨计划首页"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="16" fill="#626bf7" stroke="none"/><ellipse cx="26" cy="26" rx="25" ry="7" transform="rotate(-27 26 26)" stroke="#75faff" stroke-width="3"/><path fill="#ffd77b" stroke="none" d="M37 0Q38 8 45 9Q38 10 37 17Q36 10 29 9Q36 8 37 0"/></svg></a>
 <nav aria-label="章节">
-<a href="#home" aria-current="location"><svg><use href="#orbit"/></svg>游戏介绍</a>
-<a href="#learn"><svg><use href="#route"/></svg>玩法体验</a>
-<a href="#atlas"><svg><use href="#layers"/></svg>设计图鉴</a>
-<a href="#workbench"><span class="meter"><svg><use href="#game"/></svg></span>试玩工作台</a>
+<a href="#home" aria-current="location" aria-label="游戏介绍"><svg><use href="#orbit"/></svg><span class="navName">游戏介绍</span></a>
+<a href="#learn" aria-label="玩法体验"><svg><use href="#route"/></svg><span class="navName">玩法体验</span></a>
+<a href="#atlas" aria-label="设计图鉴"><svg><use href="#layers"/></svg><span class="navName">设计图鉴</span></a>
+<a href="#workbench" aria-label="游戏试玩"><span class="meter"><svg><use href="#game"/></svg></span><span class="navName">游戏试玩</span></a>
 </nav>
 <button class="supportBtn" data-panel="faq" aria-label="常见问题"><svg><use href="#help"/></svg></button>
 </aside>
@@ -56,7 +58,7 @@
 <b class="shine"></b><b class="shine two"></b>
 </div>
 <div class="heroText">
-<div class="eyebrow"><i></i> AR 桌面游戏 <em></em> 轨道塔防 <em></em> 6–10 岁</div>
+<div class="eyebrow"><i></i> AR 桌面游戏 <em></em> 轨道塔防 <em></em> 6-10 岁</div>
 <h1><img src="logo.webp" alt="星轨计划"></h1>
 <h2>铺一圈轨道，守一颗星球。</h2>
 <p>把轨道卡拼在桌上，用手机扫一扫。<br>列车沿着你设计的路线出发，迎战星际小怪。</p>
@@ -65,92 +67,90 @@
 </div>
 <footer class="heroFoot"><a href="#learn"><i class="mouse"></i>向下探索</a><span>01 <i></i> 04</span></footer>
 </section>
-<section id="learn" class="duo demo">
+<section id="learn" class="duo demo" aria-labelledby="lessonTitle">
 <div class="copy">
 <div class="tag">02 <span></span> 玩法体验</div>
-<h2 id="lessonTitle">接上最后一段</h2>
-<p id="lessonText" aria-live="polite">把弯轨放进右上角的空格，再旋转卡牌，让发光的两端连起来。</p>
-<div class="stepsBar"><span>铺轨</span><span>瞄准</span><span>补给</span></div>
+<h2 id="lessonTitle">接通两处断轨</h2>
+<p id="lessonText" aria-live="polite">点一下发光的卡牌，让它顺时针旋转 90°。相邻的星形接点对齐后，列车就能沿环线出发。</p>
+<ol class="stepsBar"><li>铺轨</li><li>瞄准</li><li>补给</li></ol>
 <div class="buttons" id="moves"></div>
 <button class="textBtn" id="resetDemo"><svg><use href="#refresh"/></svg>重新体验</button>
 </div>
 <div class="gameMat">
-<div class="matHead"><span>基地守卫</span><small id="lessonState">轨道缺口 × 1</small></div>
+<div class="matHead"><span>基地守卫</span><small id="lessonState" role="status">接通 0 / 2</small></div>
 <div class="trackmap" id="trackmap">
-<svg viewBox="0 0 500 300" aria-hidden="true"><defs><path id="loop" d="M125 45H375Q455 45 455 125V175Q455 255 375 255H125Q45 255 45 175V125Q45 45 125 45Z"/>
-<path id="broken" d="M455 125V175Q455 255 375 255H125Q45 255 45 175V125Q45 45 125 45H375"/></defs>
-<g class="railLine"><use href="#broken"/><use href="#broken"/><use href="#broken"/></g>
-<use class="powered" href="#loop"/></svg>
+<div id="railCards" aria-label="环形轨道"></div>
 <img class="base" src="assets/still8.webp" loading="lazy" alt="星球基地">
-<button id="gap" aria-label="在缺口放置弯轨"><span>＋</span><svg viewBox="0 0 100 100"><path d="M0 25Q75 25 75 100"/></svg></button>
 <img id="runner" src="assets/still7.webp" alt="巡航列车" loading="lazy">
-<button id="enemy" aria-label="瞄准星胶体" hidden><img src="assets/still1.webp" loading="lazy" alt=""></button>
-<div id="beam"></div><div id="fx"></div>
+<div id="shield" hidden></div>
+<img id="enemy" hidden src="assets/still1.webp" loading="lazy" alt="星胶体">
+<div id="guidePath" hidden></div>
+<button id="sight" hidden aria-label="拖动准星，或用方向键移动准星，瞄准星胶体" aria-describedby="matFoot"><img src="assets/sight.png" alt=""></button>
 </div>
-<div class="matFoot" id="matFoot">点击 ＋ 放置弯轨</div>
+<div class="matFoot" id="matFoot" aria-live="polite">旋转两张发光的轨道卡</div>
 </div>
 </section>
-<section id="atlas">
+<section id="atlas" aria-label="设计图鉴">
 <div class="catalog"><span>03 &nbsp; 设计图鉴</span><nav aria-label="图鉴章节">
-<a href="#paper">实体卡牌</a><a href="#virtual">虚拟卡牌</a><a href="#crew">怪物图鉴</a><a href="#train">列车与场景</a><a href="#system">视觉规范</a><a href="#logic">交互逻辑</a>
+<a href="#paper">实体卡牌</a><a href="#virtual">虚拟卡牌</a><a href="#crew">怪物图鉴</a><a href="#system">战斗界面</a>
 </nav></div>
 <article id="paper" class="duo reveal">
-<div class="copy"><div class="tag">01 / 06 <span></span> 实体卡牌</div>
-<h2>从桌面到星轨</h2>
-<p>卡边的星形标记是接点。把两个接点对齐，线条就能从一张卡延伸到下一张。试着转动卡片，看路线如何改变。</p>
-<div class="seg" id="edition"><button>初版</button><button aria-pressed="true">星空版</button></div>
-<div class="buttons"><button class="cta" id="align">接通轨道 <svg><use href="#arrow"/></svg></button><button class="round" id="shuffle" aria-label="重置卡牌"><svg><use href="#refresh"/></svg></button></div>
+<div class="copy"><div class="tag">01 / 04 <span></span> 实体卡牌</div>
+<h2>直行，还是转弯？</h2>
+<p>直轨连接相对的两条边，弯轨连接相邻的两条边。看卡面上的箭头，就知道列车会从哪里驶出。</p>
+<p class="tipLine"><svg><use href="#refresh"/></svg>点击任意卡面，旋转 90°</p></div>
+<div class="paperStage">
+<figure><button class="paperTile" aria-label="旋转直轨"><img src="assets/straight.png" alt="直轨"></button>
+<figcaption>直轨 <span>0°</span></figcaption></figure>
+<figure><button class="paperTile" aria-label="旋转 90 度弯轨"><img src="assets/curve.png" alt="90° 弯轨"></button>
+<figcaption>90° 弯轨 <span>0°</span></figcaption></figure>
 </div>
-<div class="paperStage"><div id="tiles"></div><div class="keyline" id="paperStatus" aria-live="polite"></div></div>
 </article>
 <article id="virtual" class="reveal">
-<div class="tag">02 / 06 <span></span> 虚拟卡牌</div>
+<div class="tag">02 / 04 <span></span> 虚拟卡牌</div>
 <div class="spread"><h2>下一张，选什么？</h2><div class="seg" id="suits"></div></div>
 <div class="duo cardLab">
-<div class="hand" id="hand"></div>
-<div class="cardInfo"><div class="count" id="cardIndex"></div><h3 id="cardName"></h3>
+<div class="deckPanel"><div class="hand" id="hand" aria-label="点击卡片查看效果，可左右滑动"></div>
+<div class="deckCaption"><span>左右滑动，点击卡牌查看效果</span><div id="deckLine"><i></i></div></div></div>
+<div class="cardInfo"><div class="count" id="cardIndex"></div><h3 id="cardName" aria-live="polite"></h3>
 <p id="cardText"></p><div class="effect" id="effect"></div>
-<div class="buttons"><button class="round" id="lastCard" aria-label="上一张卡"><svg><use href="#prev"/></svg></button><button class="round" id="nextCard" aria-label="下一张卡"><svg><use href="#next"/></svg></button>
-<button class="textBtn" id="repeat"><svg><use href="#refresh"/></svg>重播效果</button></div></div>
+<button class="textBtn" id="repeat"><svg><use href="#refresh"/></svg>重播效果</button></div>
 </div>
 </article>
 <article id="crew" class="reveal">
-<div class="duo">
-<div class="copy"><div class="tag">03 / 06 <span></span> 怪物图鉴</div>
-<div id="classification" class="count"></div><h2 id="monName"></h2><p id="monFact"></p>
-<div class="buttons"><button class="ghost" id="seeSheet"><svg><use href="#expand"/></svg>三视图与表情</button>
-<button class="round" id="prevMon" aria-label="上一只"><svg><use href="#prev"/></svg></button>
-<button class="round" id="nextMon" aria-label="下一只"><svg><use href="#next"/></svg></button></div>
+<div class="tag">03 / 04 <span></span> 怪物图鉴</div>
+<div class="duo bestiary">
+<div class="roster"><h2>星际来客</h2><div class="wheelWrap"><div id="monList" aria-label="上下滑动选择怪物"></div></div><div class="keyline">上下滑动或点选角色</div></div>
+<div class="viewer">
+<div class="monTitle"><h3 id="monName" aria-live="polite"></h3><div id="classification" class="count"></div></div>
+<div class="floatspot" id="menagerie" tabindex="0" role="group" aria-label="拖动或按左右键旋转角色"></div>
+<div id="dragHint" class="keyline">左右拖动旋转模型</div>
+<div class="viewControls"><div class="seg" id="views"><button>正面</button><button>侧面</button><button>背面</button></div>
+<button class="textBtn" id="seeSheet"><svg><use href="#expand"/></svg>三视图与表情</button></div>
+<p id="monFact"></p></div>
 </div>
-<div class="viewer"><div class="floatspot" id="menagerie" tabindex="0" role="group" aria-label="拖动或按左右键旋转角色"></div><div class="seg" id="views"><button>正面</button><button>侧面</button><button>背面</button></div><div id="dragHint" class="keyline">左右拖动旋转模型</div></div>
-</div>
-<div id="monList"></div>
-</article>
-<article id="train" class="duo reveal">
-<div class="copy"><div class="tag">04 / 06 <span></span> 列车与场景</div>
-<h2 id="sceneTitle">环岛列车</h2><p id="sceneText"></p><div class="seg" id="sceneControl"><button>环岛轨道</button><button>炮车</button><button>基地</button></div></div>
-<div class="viewer"><div class="floatspot" id="scene" tabindex="0" role="group" aria-label="列车与基地展示"></div><div class="keyline" id="sceneHint"></div></div>
 </article>
 <article id="system" class="reveal">
-<div class="tag">05 / 06 <span></span> 视觉规范</div>
-<div class="spread"><h2>读懂战斗界面</h2><div class="seg" id="specs"><button>色彩</button><button>字体</button><button>组件</button><button>图层</button></div></div>
-<div class="duo designLab"><div class="device"><div class="level" id="screenDemo"><img src="assets/island.webp" alt=""><img src="assets/hud.webp" loading="lazy" alt="战斗信息层"><img src="assets/pause.webp" loading="lazy" alt="暂停菜单"></div></div>
-<div id="specBody"></div></div>
-</article>
-<article id="logic" class="duo reveal">
-<div class="copy"><div class="tag">06 / 06 <span></span> 交互逻辑</div><h2>如何知道接对了？</h2>
-<p id="logicText"></p><div class="buttons"><button class="ghost" id="wrong">试试断轨</button><button class="cta" id="correct">正确接通</button></div>
+<div class="tag">04 / 04 <span></span> 战斗界面</div>
+<div class="spread"><h2>读懂战斗界面</h2><span class="keyline">点击任意图层，查看它在对局中的作用</span></div>
+<div class="layersDemo" id="layersDemo">
+<div id="screenDemo">
+<button class="plane" data-level="2" aria-label="暂停菜单"><img src="assets/pause.webp" loading="lazy" alt="暂停菜单"></button>
+<button class="plane" data-level="1" aria-label="战斗信息"><img src="assets/hud.webp" loading="lazy" alt="战斗信息"></button>
+<button class="plane" data-level="0" aria-label="场景"><img src="assets/island.webp" alt="场景"></button>
 </div>
-<div class="flow"><div id="diagram">
-<div class="logicTiles"></div><img src="assets/still7.webp" alt="列车" loading="lazy"></div>
-<ol id="flowList"><li>放置</li><li>识别方向</li><li>检查接点</li><li>轨道高亮</li><li>发车</li></ol><div class="keyline" id="flowState" aria-live="polite"></div></div>
+<div class="layerNotes">
+<button data-level="2"><span>03</span><b>暂停菜单</b><small>暂停时，菜单出现在屏幕中央。继续游戏、重新开始和返回主页集中在一起，方便选择下一步。</small></button>
+<button data-level="1"><span>02</span><b>战斗信息</b><small>左下角显示基地耐久，右侧标记关卡进度。操作按钮留在边缘，给中间的战斗腾出空间。</small></button>
+<button data-level="0"><span>01</span><b>场景</b><small>轨道围绕星球基地展开。列车沿环线巡航，怪物靠近时，玩家能看清它们与基地的距离。</small></button>
+</div>
+</div>
 </article>
 </section>
-
 <section id="workbench" class="workspace">
 <div class="intro">
 <div class="heading"><div class="crumb">04 &nbsp; / &nbsp; UNITY WEBGL · B54</div>
-<h2>试玩工作台</h2><p>无需实体卡牌，在预设战场里试一局。</p></div>
+<h2>游戏试玩</h2><p>无需实体卡牌，在预设战场里试一局。</p></div>
 <div class="actions">
 <button id="shareBtn" class="pill" aria-label="复制链接"><svg><use href="#link"/></svg><span>复制链接</span></button>
 <button id="full" class="pill primary" aria-expanded="false" aria-controls="stage"><svg><use href="#expand"/></svg>放大试玩</button>

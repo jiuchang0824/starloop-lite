@@ -18,6 +18,21 @@ for(const name of ['canvas','desk','tour']){
  for(const u of css.matchAll(/url\(["']?([^)"']+)/g))assert(read(u[1]).length);
  assert.equal(css.split('{').length,css.split('}').length);
 }
+assert.equal((html.match(/class="navName"/g)||[]).length,4);
+assert.equal((html.match(/class="paperTile"/g)||[]).length,2);
+assert.equal((html.match(/class="plane"/g)||[]).length,3);
+assert.equal((html.match(/<article /g)||[]).length,4);
+assert(!/45°|试玩工作台|prototype\.webp|tracks\.webp|列车与场景|如何知道接对了/.test(html+tour));
+for(const tag of ['straight','curve','sight']){
+ const b=read('assets/'+tag+'.png');
+ assert.equal(b.toString('ascii',1,4),'PNG');
+ assert.equal(b.readUInt32BE(16),b.readUInt32BE(20))
+}
+for(const key of ['Text','Title']){
+ const b=read('fonts/Starloop'+key+'.woff');
+ assert.equal(b.toString('ascii',0,4),'wOFF');
+ assert.equal(b.readUInt32BE(8),b.length)
+}
 const keys=[...tour.matchAll(/\['([A-E]\d\d(?:-[PU])?)',/g)].map(x=>x[1]);
 assert.equal(new Set(keys).size,20);
 for(const key of new Set(keys))assert.equal(read('assets/'+key+'.webp').toString('ascii',8,12),'WEBP');

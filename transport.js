@@ -211,11 +211,12 @@ function createTransport(config,progress,fail) {
      if(finished===parts.length)releasePool(false)
    }).catch(error=>{if(!closed){close();fail(error)}})
  }
- function activate(){
+ function activate(background=false){
    if(activated||closed)return;
-   activated=true;
    initPool();
-   pool(4)
+   if(background&&!workers.length)return;
+   activated=true;
+   pool(background?2:4)
  }
  pool(3);
  function fetchForUnity(input,options){
