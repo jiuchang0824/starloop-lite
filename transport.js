@@ -189,18 +189,17 @@ function createTransport(config,progress,fail) {
  let next=0;
  // Stage only the original compressed chunks before the player is near.
  // A single queue retains in-flight requests even without Cache Storage.
- let activated=false,queued=[],staged=0;
+ let activated=false,queued=[];
  async function run(){
-   while(!closed && (queued.length || next<parts.length)){
-     if(queued.length){await processPart(queued.shift());continue}
+   while(!closed && ((activated && queued.length) || next<parts.length)){
+     if(activated && queued.length){await processPart(queued.shift());continue}
      const task=parts[next++];
      if(!activated){
        try{task.buffer=await compressed(task,0)}
        catch{if(closed)return;update(task,0)}
-       staged++;
        if(!activated){
          queued.push(task);
-         if(staged===parts.length && queued.every(t=>t.buffer))progress(allBytes,allBytes,false,true);
+         if(queued.length===parts.length && queued.every(t=>t.buffer))progress(allBytes,allBytes,false,true);
          continue
        }
      }
