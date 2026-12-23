@@ -12,7 +12,7 @@
 <link rel="preload" as="image" href="assets/A02.webp">
 <link rel="preload" as="font" type="font/woff" href="fonts/StarloopText.woff" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="fonts/StarloopTitle.woff" crossorigin>
-<link rel="stylesheet" href="canvas.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="canvas.css"><link rel="stylesheet" href="desk.css?v=ar1"><link rel="stylesheet" href="tour.css">
 </head>
 <body>
 <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -26,7 +26,7 @@
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 2.7v.1"/></symbol>
 <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 4.5v6h6M3.4 10A8.7 8.7 0 1 1 5 17"/></symbol>
 <symbol id="keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5.8 9h.1m3 0H9m3 0h.1m3 0h.1m3 0h.1M5.8 12h.1m3 0H9m3 0h.1m3 0h.1m3 0h.1M9 15.2h6"/></symbol>
-<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4 7-2.1 2.1a4.3 4.3 0 0 1-6.1-6.1L7 7.8a4.2 4.2 0 0 1 6 0M13 8l2.1-2.1a4.3 4.3 0 0 1 6.1 6.1L17 16.2a4.2 4.2 0 0 1-6 0"/></symbol>
+<symbol id="arPlay" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke-width="1.1"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
 <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
@@ -183,7 +183,7 @@
 <div class="heading"><div class="crumb">04 &nbsp; / &nbsp; UNITY WEBGL · B54</div>
 <h2>游戏试玩</h2><p>无需实体卡牌，在预设战场里试一局。</p></div>
 <div class="actions">
-<button id="shareBtn" class="pill" aria-label="复制链接"><svg><use href="#link"/></svg><span>复制链接</span></button>
+<a id="arPreview" class="pill" href="video/using.mp4" target="_blank" rel="noopener noreferrer" aria-label="AR 预览（在新标签页播放视频）" title="在新标签页播放 AR 演示视频"><svg aria-hidden="true"><use href="#arPlay"/></svg><span>AR 预览</span></a>
 <button id="full" class="pill primary" aria-expanded="false" aria-controls="stage"><svg><use href="#expand"/></svg>放大试玩</button>
 </div></div>
 <div class="panel">
@@ -222,6 +222,6 @@
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogtop"><h2 id="dialogTitle"></h2><button class="round" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
 <output id="notice" role="status"></output>
 <dialog id="lightbox" aria-label="设计原图"><form method="dialog"><button aria-label="关闭原图" class="round"><svg><use href="#close"/></svg></button></form><img alt=""></dialog>
-<script src="tour.js"></script><script src="rail-builder.js"></script><script src="desk.js"></script>
+<script src="tour.js"></script><script src="rail-builder.js"></script><script src="desk.js?v=ar1"></script>
 <script src="engine.js" defer></script><script src="transport.js" defer></script><script src="player.js" defer></script>
 </body></html>

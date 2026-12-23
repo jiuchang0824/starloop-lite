@@ -8,10 +8,13 @@ const player=text('player.js'),tour=text('tour.js');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
 for(const tag of html.matchAll(/(?:href|src)="([^"]+)"/g)){
- const target=tag[1];
+ const target=tag[1].split('?')[0];
  if(target.startsWith('#'))assert(ids.includes(target.slice(1)),target);
- else assert(read(target).length>0,target);
+ else assert(fs.statSync(path.join(__dirname,'..',target)).size>0,target);
 }
+const preview=html.match(/<a id="arPreview"[^>]*>/)?.[0]||'';
+for(const attr of ['href="video/using.mp4"','target="_blank"','rel="noopener noreferrer"'])assert(preview.includes(attr),attr);
+assert(!html.includes('shareBtn')&&!text('desk.js').includes('shareBtn'));
 for(const n of scripts)new vm.Script(text(n+'.js'),{filename:n+'.js'});
 for(const name of ['canvas','desk','tour']){
  const css=text(name+'.css');

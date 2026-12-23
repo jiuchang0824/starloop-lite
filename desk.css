@@ -136,7 +136,6 @@ kbd{padding:3px 9px;border-radius:6px;border:1px solid #484c60;box-shadow:0 2px 
  .intro{gap:14px;margin:10px 0 16px}.heading h2{font-size:28px;margin:5px 0}.crumb{font-size:12px}.heading p{font-size:14px}
  .panel{gap:18px;border-radius:21px}.rail{order:2;flex-direction:row;justify-content:space-between;gap:5px;padding:12px 8px 0;margin-top:auto}.support{margin:0}
  .actions{gap:7px}.actions .pill{height:39px;font-size:14px;gap:6px;padding:0 13px}
- .actions #shareBtn{width:39px;padding:0}.actions #shareBtn span{display:none}
  .toolbar{gap:10px;font-size:13px;margin-bottom:12px}.toolbar button{padding:6px 0;font-size:13px}
  .badge{padding:4px 10px}.format{gap:5px}.ratio{display:none}
  .controls{margin-top:15px;padding-top:14px}.controls ul{margin-top:12px}.controls li{display:block}
@@ -162,10 +161,12 @@ kbd{padding:3px 9px;border-radius:6px;border:1px solid #484c60;box-shadow:0 2px 
  .workspace{--edge:0px;--pad:12px;--gutter:14px}.desk{display:block;border:0;border-radius:0;padding:0 max(var(--gutter),env(safe-area-inset-right)) 12px max(var(--gutter),env(safe-area-inset-left))}
  .top{display:none}.intro{margin:0;padding:9px 0}.heading h2{font-size:21px}.heading p,.crumb{display:none}
  .rail{flex-direction:row;gap:10px;position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:0;margin:0}.support{margin:0}.rail .round{width:36px;height:36px}
- .actions .pill{font-size:14px;height:36px}.actions #shareBtn{width:36px;padding:0}.actions #shareBtn span{display:none}
+ .actions .pill{font-size:14px;height:36px}
  .toolbar{display:flex;position:absolute;right:0;bottom:0;margin:0}.toolbar .badge,.toolbar .format{display:none}.playarea{position:relative;padding-bottom:35px}.stage:not(.large) .screen{width:min(100%,calc((100svh - 83px)*2.10696));margin:auto}.panel{display:block}
  .details{margin-top:20px}.stage.large .screen{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),210.6965dvh)}
  #minimize{top:3px;opacity:.74;min-height:25px;height:26px;font-size:12px}
 }
 @media(orientation:landscape) and (max-width:625px){.rail{position:static;transform:none;margin-top:10px}.desk{display:flex}.rail{order:2}.zoomed .stage:after{display:none}}
+@media(max-width:395px){.actions .pill svg{display:none}.actions .pill{padding:0 11px}}
 @media(max-width:370px){.workspace{--edge:0px;--pad:10px;--gutter:8px}.desk{border-radius:0;border:none}.controls svg{display:none}.heading h2{font-size:25px}.actions .pill{padding:0 10px}}
+@media(max-width:340px){.actions .pill{font-size:13px;padding:0 8px}}

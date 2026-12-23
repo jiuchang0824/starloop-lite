@@ -8,14 +8,9 @@ const missions=[
  {"name":"拦截信使","goal":"在信使抵达蓝绿色出口前拦住它们。","time":50,"waves":4,"score":"拦截至少 6 名信使"},
  {"name":"星标充能","goal":"让列车经过不同的金色星标，为它们充能。","time":45,"waves":3,"score":"为 4 个星标充能"}
 ];
-let index=0,toastTimer,restoreFocus,notes='',persisted=true;
+let index=0,restoreFocus,notes='',persisted=true;
 const noteKey='starloop.b51.workspace.notes';
 try { notes=localStorage.getItem(noteKey)||'' } catch {persisted=false}
-function toast(message){
-  const notice=byId('notice');
-  notice.textContent=message;clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>notice.textContent='',2400)
-}
 function renderMission(n){
   index=(n+missions.length)%missions.length;
   const m=missions[index];
@@ -73,20 +68,6 @@ byId('refreshBtn').onclick=()=>{
  byId('confirmReload').onclick=()=>{location.hash='workbench';location.reload()}
 };
 
-const share=byId('shareBtn');
-share.setAttribute('aria-label','复制试玩链接');
-share.title=share.getAttribute('aria-label');
-
-share.onclick=async()=>{
- const url=location.href.split('#')[0]+'#workbench';
- try{
-   await navigator.clipboard.writeText(url);
-   toast('已复制工作台链接')
- }catch{
-   modal('复制工作台链接','<p>选中并复制下方网址。</p><input readonly aria-label="分享链接">');
-   const field=content.querySelector('input');field.value=url;field.select()
- }
-};
 function toggleZoom(on){
  const full=byId('full');
  if(on)restoreFocus=document.activeElement;
