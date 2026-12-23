@@ -13,7 +13,15 @@ for(const tag of html.matchAll(/(?:href|src)="([^"]+)"/g)){
  else assert(fs.statSync(path.join(__dirname,'..',target)).size>0,target);
 }
 const preview=html.match(/<a id="arPreview"[^>]*>/)?.[0]||'';
-for(const attr of ['href="video/using.mp4"','target="_blank"','rel="noopener noreferrer"'])assert(preview.includes(attr),attr);
+for(const attr of ['href="video/ar.html"','target="_blank"','rel="noopener noreferrer"'])assert(preview.includes(attr),attr);
+const ar=text('video/ar.html'),demo=read('video/preview-v1.mp4');
+new vm.Script(ar.match(/<script>([\s\S]*?)<\/script>/)[1],{filename:'video/ar.html'});
+assert(ar.includes('preview-v1.mp4')&&ar.includes('using.mp4'));
+assert.equal(fs.statSync(path.join(__dirname,'../video/using.mp4')).size,93706449);
+assert.equal(demo.length,18023404);
+assert.equal(demo.toString('ascii',972652,972656),'moof');
+assert.equal(demo.toString('ascii',32,36),'moov');
+assert(text('desk.js').includes('bytes=0-972647')&&ar.includes('972648'));
 assert(!html.includes('shareBtn')&&!text('desk.js').includes('shareBtn'));
 for(const n of scripts)new vm.Script(text(n+'.js'),{filename:n+'.js'});
 for(const name of ['canvas','desk','tour']){

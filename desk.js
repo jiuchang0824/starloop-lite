@@ -1,6 +1,40 @@
 (()=>{
 const byId=id=>document.getElementById(id);
 const dialog=byId('dialog'),content=byId('content'),canvas=byId('unity-canvas'),stage=byId('stage'),desk=byId('workbench');
+// Fetch only the first 10 seconds near the workbench. Never compete with the homepage.
+const ar=byId('arPreview');
+if(ar&&/^https?:$/.test(location.protocol)&&ar.origin===location.origin){
+ let warming=false;
+ const warm=async()=>{
+  if(warming||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;
+  warming=true;
+  const hint=document.createElement('link');
+  hint.rel='prefetch';hint.as='document';hint.href=ar.href;
+  document.head.append(hint);
+  try{
+   const MS=window.MediaSource||window.ManagedMediaSource;
+   if(!window.caches||!MS?.isTypeSupported('video/mp4; codecs="avc1.64001f, mp4a.40.2"'))return;
+   const cache=await caches.open('starloop-ar-v1');
+   const src=new URL('preview-v1.mp4',ar.href).href;
+   const key=src+'?opening';
+   if(await cache.match(key))return;
+   const r=await fetch(src,{headers:{Range:'bytes=0-972647'},priority:'low'});
+   if(r.status!==206||r.headers.get('Content-Range')!=='bytes 0-972647/18023404'){
+    await r.body?.cancel();return
+   }
+   const data=await r.arrayBuffer();
+   if(data.byteLength===972648)await cache.put(key,new Response(data,{headers:{'Content-Type':'video/mp4'}}))
+  }catch{ /* The player can always stream the public MP4 directly. */ }
+ };
+ for(const event of ['pointerenter','focus','touchstart'])ar.addEventListener(event,warm,{once:true,passive:true});
+ if('IntersectionObserver' in window){
+  const nearby=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){nearby.disconnect();warm()}
+  },{rootMargin:'100% 0px'});
+  nearby.observe(ar)
+ }
+}
+
 const missions=[
  {"name":"基地守卫","goal":"保护基地，坚持到倒计时结束。","time":40,"waves":3,"score":"基地剩余耐久 ≥ 85%"},
  {"name":"赏金追击","goal":"识破赏金怪，在它们撤离前将其击败并收集金币。","time":60,"waves":5,"score":"回收至少 10 份赏金"},
