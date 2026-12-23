@@ -8,11 +8,29 @@ const btn=(name,action,style='cta')=>{
 };
 const press=(container,i)=>Array.from($(container).children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
 function select(id,fn){Array.from($(id).children).forEach((b,i)=>b.onclick=()=>{press(id,i);fn(i)})}
-const image=(src,alt='')=>{const img=new Image();img.src='assets/'+src+'.webp';img.alt=alt;return img};
+// The standalone build resolves assets from the document, including after localhost exits.
+const webp=src=>'assets/'+src+'.webp';
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function setArt(img,url,alt=''){
+ img.alt=alt;img.decoding='async';
+ let retries=0;
+ img.onerror=()=>{
+  if(!url.startsWith('data:')&&retries<2){
+   const n=++retries;
+   setTimeout(()=>{if(img.onerror===retry)img.src=url+'?retry='+n},n*280);
+   return
+  }
+  img.classList.add('unavailable')
+ };
+ const retry=img.onerror;
+ img.onload=()=>img.classList.remove('unavailable');
+ img.src=url;return img
+}
+const image=(src,alt='')=>setArt(new Image(),webp(src),alt);
 const still=n=>image('still'+n);
 function zoom(src,alt){
  const d=$('lightbox');d.classList.remove('big');
- const pic=d.querySelector('img');pic.src='assets/'+src+'.webp';pic.alt=alt;
+ const pic=d.querySelector('img');setArt(pic,webp(src),alt);
  pic.onclick=()=>d.classList.toggle('big');d.showModal();d.scrollTo(0,0)
 }
 $('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').close()});
@@ -59,10 +77,11 @@ const path=[
  [0,0,3],[1,0,0],[2,0,0],[3,0,0],[4,0,0],
  [4,1,1],[4,2,1],[4,3,1],[3,3,2],[2,3,2],[1,3,2],[0,3,2],[0,2,3],[0,1,3]
 ];
-const corners=new Set([0,4,7,11]),gaps=[4,9];
+const corners=new Set([0,4,7,11]),gaps=[2,7,11];
 let facing=[],solved=0,launchTimer,hitTimer,boost=1;
 function position(x,y){
- runner.style.left=x*20+'%';runner.style.top=y*25+'%'
+ // Runner occupies 19% of the 5-column board width. Keep motion off the layout path.
+ runner.style.translate=(x*100/0.95)+'% '+(y*100/0.95)+'%'
 }
 function move(){
  if(laneActive||step===0||!demoVisible||reduce.matches)return;
@@ -88,37 +107,43 @@ function setStep(n,title,body,status,hint){
  $('moves').replaceChildren()
 }
 function rotateTrack(i,tile){
- if(step||tile.disabled||solved===2)return;
- facing[i]=(facing[i]+1)%4;
- tile.style.setProperty('--angle',Number(tile.dataset.deg)+90+'deg');
- tile.dataset.deg=String(Number(tile.dataset.deg)+90);
- const ok=(facing[i]===path[i][2]);
- if(!ok)return;
+ if(step||tile.disabled||solved===gaps.length)return;
+ const angle=Number(tile.dataset.deg)+90;
+ facing[i]=mod(angle/90,4);
+ tile.style.setProperty('--angle',angle+'deg');
+ tile.dataset.deg=String(angle);
+ const left=mod(path[i][2]-facing[i],4);
+ tile.setAttribute('aria-label',tile.dataset.label+(left?'':'，已接通'));
+ if(left){
+  $('matFoot').textContent='方向还没对齐，继续旋转这张卡牌';
+  return
+ }
  tile.disabled=true;tile.classList.remove('needed');tile.classList.add('joined');
- solved++;$('lessonState').textContent='接通 '+solved+' / 2';
- $('matFoot').textContent=solved===1?'已对齐一处，再旋转另一张发光的卡牌':'星形接点全部对齐，环线已接通';
- if(solved===2){
+ solved++;$('lessonState').textContent='接通 '+solved+' / '+gaps.length;
+ $('matFoot').textContent=solved===gaps.length?'三处断轨全部接通，列车出发！':'已对齐，继续旋转其他发光的卡牌';
+ if(solved===gaps.length){
   map.classList.add('connected');
   launchTimer=setTimeout(beginAim,reduce.matches?10:950)
  }
 }
 function resetLesson(){
  clearTimeout(launchTimer);clearTimeout(hitTimer);solved=0;boost=1;lap=10;lastTick=0;
- setStep(0,'接通两处断轨','点击两张发光的卡牌，让它们各旋转 90°。相邻的星形接点全部对齐后，列车就会出发。','接通 0 / 2','旋转两张发光的轨道卡');
+ setStep(0,'接通三处断轨','点击发光的轨道卡，每次顺时针旋转 90°。沿着箭头接通环线，让列车出发。','接通 0 / '+gaps.length,'点击带旋转箭头的卡牌，接通环线');
  map.className='trackmap';$('railCards').replaceChildren();
  for(const el of [sight,enemy,$('guidePath'),$('shield')])el.hidden=true;
  runner.className='';position(1.5,3.5);pointer=null;
  facing=path.map(([x,y,dir],i)=>{
-  const interactive=gaps.includes(i),bend=corners.has(i),deg=dir*90-(interactive?90:0);
+  const turns=gaps.indexOf(i)+1,interactive=turns>0,bend=corners.has(i),deg=(dir-turns)*90;
   const tile=document.createElement(interactive?'button':'div');
   tile.className='railCard '+(bend?'bend':'straight');
   tile.style.cssText='grid-column:'+(x+1)+';grid-row:'+(y+1)+';--angle:'+deg+'deg';
   tile.dataset.deg=String(deg);
-  const pic=new Image();pic.src=bend?'assets/curve.png':'assets/straight.png';pic.alt='';
+  const pic=setArt(new Image(),bend?'assets/curve.png':'assets/straight.png');
   tile.append(pic);
   if(interactive){
    tile.classList.add('needed');tile.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#refresh"/></svg>');
-   tile.setAttribute('aria-label',bend?'旋转右上方的弯轨':'旋转下方的直轨');
+   tile.dataset.label=['旋转上方的直轨','旋转右下方的弯轨','旋转左下方的弯轨'][turns-1];
+   tile.setAttribute('aria-label',tile.dataset.label);
    tile.onclick=()=>rotateTrack(i,tile)
   }
   $('railCards').append(tile);return mod(deg/90,4)
@@ -133,7 +158,7 @@ function setSight(x,y){
  map.classList.toggle('lock',inRange);return inRange
 }
 function beginAim(){
- setStep(1,'拖动准星，锁定星胶体','按住青色准星，拖到星胶体身上。准星变成金色时松手，列车就会自动攻击。','环线已接通','按住准星向右拖动，也可用方向键移动');
+ setStep(1,'拖动准星，\n锁定星胶体','按住发光的准星，拖到星胶体身上。光圈收紧后松手，列车就会自动攻击。','环线已接通','按住准星向右拖动，也可用方向键移动');
  map.classList.add('aiming');[enemy,sight,$('guidePath')].forEach(el=>el.hidden=false);
  setSight(...start);move()
 }
@@ -145,7 +170,8 @@ function lock(){
   map.classList.remove('aiming','hit','lock');sight.hidden=enemy.hidden=true;sight.disabled=false;
   setStep(2,'选择战术补给','第一波结束了。给基地加一层护盾，或让列车加快巡航速度。','补给抵达','点击一张卡，观察环线上的变化');
   for(const [id,label] of [['C03','基地护盾'],['A02','列车加速']]){
-   const b=btn('',()=>finish(id),'reward');b.append(image(id,label));$('moves').append(b)
+   const b=btn('',()=>finish(id),'reward');b.setAttribute('aria-label',label);
+   const pic=image(id,label);pic.fetchPriority='high';b.append(pic);$('moves').append(b)
   }
  },reduce.matches?80:650)
 }
@@ -180,10 +206,6 @@ sight.onkeydown=e=>{
  if(setSight(pos[0]+delta[0],pos[1]+delta[1]))lock()
 };
 $('resetDemo').onclick=()=>{sight.disabled=false;resetLesson()};resetLesson();
-all('.paperTile').forEach(b=>{
- let rotation=0;
- b.onclick=()=>{rotation+=90;b.style.setProperty('--angle',rotation+'deg');b.nextElementSibling.querySelector('span').textContent=(rotation%360)+'°'}
-});
 
 // Cards are the user's design deck. The following previews do not change the player.
 const deck=[
@@ -208,7 +230,7 @@ const deck=[
  ['E02','全屏清除','清掉画面里的怪物，让基地暂时脱离危险。'],
  ['E03','卡牌置换','对当前手牌不满意？换一组补给，再做决定。']
 ];
-let card=1;
+let card=-1;
 const suits=['列车加成','车厢技能','基地防御','属性权衡','特殊技能'];
 const group=idx=>deck[idx][0].charCodeAt(0)-65;
 suits.forEach((s,i)=>$('suits').append(btn(s,()=>pick(deck.findIndex((d,j)=>group(j)===i)),'')));
@@ -245,45 +267,74 @@ function effect(){
  if(id.endsWith('P'))ring.style.borderWidth='6px';
  fx.append(ring)
 }
-function pick(i){
- card=mod(i,deck.length);
- const g=group(card),root=$('hand');
- press('suits',g);
- const items=deck.map((_,j)=>j).filter(j=>group(j)===g);
- if(root.dataset.group!==String(g)){
-  root.dataset.group=String(g);root.replaceChildren();
-  for(const j of items){
-   const b=btn('',()=>pick(j),'deckCard');b.setAttribute('aria-label',deck[j][1]);
-   b.append(image(deck[j][0],deck[j][1]));root.append(b)
+// Keep every card mounted. Category tabs are shortcuts into one continuous strip.
+const hand=$('hand'),tabs=$('suits'),thumb=$('deckLine').firstChild;
+let deckFrame=0,effectTimer=0,requestedCard=null,settleTimer=0;
+for(const [j,[key,name]] of deck.entries()){
+ const b=btn('',()=>pick(j),'deckCard');
+ b.setAttribute('aria-label',name);
+ const art=image(key,name);
+ if(key!=='A02'&&key!=='C03')art.fetchPriority='low';
+ b.append(art);hand.append(b)
+}
+function highlight(i,immediate=false){
+ if(card===i)return;
+ const g=group(i),changed=card<0||group(card)!==g;
+ if(card>=0){
+  hand.children[card].setAttribute('aria-pressed','false');
+  hand.children[card].tabIndex=-1
+ }
+ card=i;
+ const active=hand.children[i];
+ active.setAttribute('aria-pressed','true');active.tabIndex=0;
+ if(changed){
+  press('suits',g);
+  const tab=tabs.children[g];
+  if(tabs.scrollWidth>tabs.clientWidth){
+   tabs.scrollTo({left:tab.offsetLeft+(tab.offsetWidth-tabs.clientWidth)/2,behavior:reduce.matches?'instant':'smooth'})
   }
-  root.scrollLeft=0
  }
- const sel=items.indexOf(card);
- press('hand',sel);
- const active=root.children[sel];
- const stride=root.children[1].offsetLeft-root.children[0].offsetLeft;
- const left=Math.max(0,active.offsetLeft-root.children[0].offsetLeft-(root.clientWidth>=stride*2.7?stride:0));
- if(active.offsetLeft<root.scrollLeft+6||active.offsetLeft+active.offsetWidth+stride>root.scrollLeft+root.clientWidth){
-  root.scrollTo({left,behavior:reduce.matches?'instant':'smooth'})
- }
- $('cardIndex').textContent=pad(card+1)+' / 20  ·  '+suits[g];
- $('cardName').textContent=deck[card][1];$('cardText').textContent=deck[card][2];effect();deckPosition()
+ $('cardIndex').textContent=pad(i+1)+' / '+deck.length+'  ·  '+suits[g];
+ $('cardName').textContent=deck[i][1];$('cardText').textContent=deck[i][2];
+ clearTimeout(effectTimer);
+ if(immediate||reduce.matches)effect();else effectTimer=setTimeout(effect,100)
 }
 function deckPosition(){
- const el=$('hand'),thumb=$('deckLine').firstChild;
- const ratio=el.clientWidth/(el.scrollWidth||1);
- thumb.style.width=(clamp(ratio)*100)+'%';thumb.style.transform='translateX('+(el.scrollLeft/(el.clientWidth||1)*100)+'%)';
+ deckFrame=0;
+ const range=hand.scrollWidth-hand.clientWidth;
+ if(range<=0)return;
+ const ratio=clamp(hand.scrollLeft/range);
+ thumb.style.transform='translate3d('+(ratio*5*100)+'%,0,0)';
+ const i=Math.round(ratio*(deck.length-1));
+ if(requestedCard===null||requestedCard===i)highlight(i);
+ if(requestedCard===i)requestedCard=null;
 }
-$('hand').addEventListener('scroll',deckPosition,{passive:true});
-$('hand').onkeydown=e=>{
- if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
- e.preventDefault();const next=card+(e.key==='ArrowRight'?1:-1);
- if(next>=0&&next<deck.length&&group(next)===group(card)){
-  pick(next);$('hand').querySelector('[aria-pressed="true"]').focus({preventScroll:true})
- }
+function pick(i,instant=false){
+ const target=Math.min(deck.length-1,Math.max(0,i));
+ const left=(hand.scrollWidth-hand.clientWidth)*target/(deck.length-1);
+ requestedCard=target;highlight(target,true);
+ hand.scrollTo({left,behavior:instant||reduce.matches?'instant':'smooth'});
+ clearTimeout(settleTimer);
+ settleTimer=setTimeout(()=>{requestedCard=null;deckPosition()},780);
+ if(instant)deckPosition()
+}
+for(const b of hand.children){b.tabIndex=-1;b.setAttribute('aria-pressed','false')}
+for(const ev of ['pointerdown','touchstart','wheel'])hand.addEventListener(ev,()=>{requestedCard=null},{passive:true});
+hand.addEventListener('scroll',()=>{
+ if(!deckFrame)deckFrame=requestAnimationFrame(deckPosition)
+},{passive:true});
+hand.addEventListener('scrollend',()=>{requestedCard=null;deckPosition()});
+hand.onkeydown=e=>{
+ if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ pick(e.key==='Home'?0:e.key==='End'?deck.length-1:card+(e.key==='ArrowRight'?1:-1));
+ hand.children[card].focus({preventScroll:true})
 };
-addEventListener('resize',deckPosition);
-$('repeat').onclick=effect;pick(1);
+let resizeFrame;
+addEventListener('resize',()=>{
+ cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>pick(card,true))
+});
+$('repeat').onclick=()=>{clearTimeout(effectTimer);effect()};pick(1,true);
 // Touch and trackpad use native scrolling. A mouse can drag either strip.
 function mouseSlide(el,vertical){
  let origin=null,dragging=false,block=false;
@@ -307,20 +358,45 @@ mouseSlide($('hand'),false);
 // The viewer uses the project's low-poly meshes with baked colour.
 // Each viewer owns one context. Draw on changes only, never an idle loop.
 const cache=new Map(),models=new WeakMap();
+async function readModel(id){
+ const url='assets/m'+id;
+ const response=await fetch(url+'.mesh');
+ if(!response.ok)throw Error('Missing mesh '+id);
+ const data=new Uint16Array(await response.arrayBuffer()),n=1+data[0]*5;
+ if(n>=data.length||(data.length-n)%3!==0)throw Error('Invalid mesh '+id);
+ const texture=id===6?null:image('m'+id);
+ if(texture)await texture.decode();
+ return {vertices:data.subarray(1,n),indices:data.subarray(n),texture}
+}
 function geometry(id){
- if(!cache.has(id))cache.set(id,(async()=>{
-  const url='assets/m'+id;
-  const response=await fetch(url+'.mesh');if(!response.ok)throw Error('Missing mesh');
-  const data=new Uint16Array(await response.arrayBuffer()),n=1+data[0]*5;
-  const texture=id===6?null:image('m'+id);
-  if(texture)await texture.decode();
-  return {vertices:data.subarray(1,n),indices:data.subarray(n),texture}
- })());
+ if(!cache.has(id)){
+  const loading=(async()=>{
+   for(let attempt=0;attempt<3;attempt++){
+    try{return await readModel(id)}
+    catch(error){if(attempt===2)throw error;await wait(250*(attempt+1))}
+   }
+  })().catch(error=>{cache.delete(id);throw error});
+  cache.set(id,loading)
+ }
  return cache.get(id)
 }
+async function warmGallery(){
+ for(let i=0;i<7;i++){
+  if(!cache.has(i))await geometry(i).catch(()=>null);
+  await wait(65)
+ }
+}
+if('requestIdleCallback' in window)requestIdleCallback(warmGallery,{timeout:1800});
+else setTimeout(warmGallery,900);
 function renderer(host){
  if(models.has(host))return models.get(host);
- const canvas=document.createElement('canvas');canvas.width=canvas.height=800;
+ const canvas=document.createElement('canvas');
+ const size=Math.min(960,Math.max(480,Math.round(host.clientWidth*(window.devicePixelRatio||1.5))));
+ canvas.width=canvas.height=size;
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();models.delete(host);
+  if(host.contains(canvas))host.restoreArt?.()
+ });
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
  if(!gl)throw Error('WebGL unavailable');
  const prog=gl.createProgram();
@@ -377,7 +453,7 @@ function renderer(host){
   gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(uniform('rock'),id===6?1:0);
   gl.uniform1f(uniform('scale'),.97);count=indices.length
  },draw(angle){
-  gl.viewport(0,0,800,800);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,size,size);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform2f(spin,Math.cos(angle),Math.sin(angle));gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
  }};
  models.set(host,view);return view
@@ -389,18 +465,27 @@ function drawing(host,id,view){
 function exhibit(host,id,angle,info){
  const token=Symbol();host.current=token;
  const isCrew=host===$('menagerie'),sheetOnly=isCrew&&id===7;
- let view=null,start,origin,dragged=false,moved=false;
+ let view=null,start,origin,dragged=false,moved=false,lastView=-1,frame=0,width=1;
  const index=()=>Math.min(2,Math.round(Math.acos(Math.cos(angle))*2/Math.PI));
  function show(){
+  frame=0;if(host.current!==token)return;
+  const next=index();
   if(view)view.draw(angle);
-  else if(isCrew&&(moved||id>=6))drawing(host,id,index());
-  if(isCrew)press('views',index())
+  else if(isCrew&&(moved||id>=6)&&lastView!==next)drawing(host,id,next);
+  if(isCrew&&lastView!==next)press('views',next);
+  lastView=next
  }
- host.onpointerdown=e=>{if(e.button!==0)return;host.setPointerCapture(e.pointerId);start=e.clientX;origin=angle;dragged=false};
+ host.restoreArt=()=>{
+  if(host.current!==token)return;
+  view=null;lastView=-1;
+  info.textContent=isCrew?'左右切换原画视角':'模型预览图';
+  if(isCrew){moved=true;show()}else host.replaceChildren(still(id))
+ };
+ host.onpointerdown=e=>{if(e.button!==0)return;host.setPointerCapture(e.pointerId);start=e.clientX;width=host.clientWidth||1;origin=angle;dragged=false};
  host.onpointermove=e=>{
   if(start===undefined||!host.hasPointerCapture(e.pointerId))return;
-  angle=origin+(e.clientX-start)*Math.PI*2/host.clientWidth;
-  if(Math.abs(e.clientX-start)>3)dragged=moved=true;show()
+  angle=origin+(e.clientX-start)*Math.PI*2/width;
+  if(Math.abs(e.clientX-start)>3)dragged=moved=true;if(!frame)frame=requestAnimationFrame(show)
  };
  host.onpointercancel=()=>{start=undefined};
  host.onpointerup=()=>{start=undefined;if(isCrew&&!dragged)$('seeSheet').click()};
@@ -415,12 +500,8 @@ function exhibit(host,id,angle,info){
  if(sheetOnly)return;
  geometry(id).then(data=>{
   if(host.current!==token)return;
-  view=renderer(host);view.load(data,id);host.replaceChildren(view.canvas);show()
- }).catch(()=>{
-  if(host.current!==token)return;view=null;
-  info.textContent=isCrew?'左右切换原画视角':'模型预览图';
-  if(isCrew){moved=true;show()}
- })
+  view=renderer(host);view.load(data,id);view.draw(angle);host.replaceChildren(view.canvas)
+ }).catch(()=>{if(host.current===token)host.restoreArt()})
 }
 const cast=[
  ['星尘球','#ffdc82','把一颗柔软的小星星包进透明晶体。转到侧面，能看到两层星角之间的距离。'],
@@ -461,7 +542,7 @@ cast.forEach(([name,color],i)=>{
  b.style.setProperty('--tone',color);
  const portrait=document.createElement('span');portrait.className='portrait';
  if(i<6)portrait.append(still(i));
- else{const img=image('sheet'+i);img.loading='lazy';portrait.classList.add('sketch');portrait.append(img)}
+ else{const img=image('sheet'+i);img.fetchPriority='low';portrait.classList.add('sketch');portrait.append(img)}
  const label=document.createElement('b');label.textContent=name;
  const num=document.createElement('small');num.textContent=pad(i+1);
  b.append(num,portrait,label);roster.append(b)
@@ -496,6 +577,21 @@ function layer(level){
  $('layersDemo').dataset.active=level
 }
 layers.forEach(b=>b.onclick=()=>layer(+b.dataset.level));layer(1);
+if('IntersectionObserver' in window){
+ const pause=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   target.classList.toggle('away',!isIntersecting);
+   if(target.id==='virtual'){
+    for(const animation of $('effect').getAnimations({subtree:true})){
+     if(!animation.effect?.target?.getAnimations||animation.playState==='finished')continue;
+     if(isIntersecting&&animation.playState==='paused')animation.play();
+     if(!isIntersecting&&animation.playState==='running')animation.pause()
+    }
+   }
+  }
+ },{rootMargin:'90px'});
+ for(const id of ['home','learn','paper','virtual','crew'])pause.observe($(id))
+}
 onScroll();
 })();
 

@@ -8,12 +8,17 @@
 <meta name="description" content="把桌上的轨道卡拼成环线，让星际列车保卫基地。体验铺轨，探索角色和卡牌，在线试玩《星轨计划》。">
 <link rel="icon" href="icon.webp">
 <link rel="preload" as="image" href="assets/island.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/C03.webp">
+<link rel="preload" as="image" href="assets/A02.webp">
 <link rel="preload" as="font" type="font/woff" href="fonts/StarloopText.woff" crossorigin>
 <link rel="preload" as="font" type="font/woff" href="fonts/StarloopTitle.woff" crossorigin>
 <link rel="stylesheet" href="canvas.css"><link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="tour.css">
 </head>
 <body>
 <svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
+<filter id="coolLights" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values=".35 0 .65 0 0  0 1 0 0 0  .2 .35 .65 0 0  0 0 0 1 0"/>
+</filter>
 <symbol id="game" viewBox="0 0 24 24"><path d="M8.7 5.8h6.6c3.3 0 4.3 1.8 5.1 5.1l1.1 5.3c.6 3.1-1.9 4.4-4 2.2L15 15.7H9l-2.5 2.7c-2.1 2.2-4.6.9-4-2.2l1.1-5.3C4.4 7.6 5.4 5.8 8.7 5.8Z"/><path d="M6.4 10.9h4M8.4 8.9v4M15 11.7h.1m2-2h.1" stroke-width="2"/></symbol>
 <symbol id="layers" viewBox="0 0 24 24"><path d="m2.5 7 9.5-5 9.5 5-9.5 5zM2.5 12l9.5 5 9.5-5M2.5 17l9.5 5 9.5-5"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></symbol>
@@ -38,7 +43,14 @@
 <symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol></defs></svg>
 <aside class="side">
-<a class="symbol" href="#home" aria-label="星轨计划首页"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="16" fill="#626bf7" stroke="none"/><ellipse cx="26" cy="26" rx="25" ry="7" transform="rotate(-27 26 26)" stroke="#75faff" stroke-width="3"/><path fill="#ffd77b" stroke="none" d="M37 0Q38 8 45 9Q38 10 37 17Q36 10 29 9Q36 8 37 0"/></svg></a>
+<a class="symbol" href="#home" aria-label="星轨计划首页"><svg viewBox="0 0 48 48" aria-hidden="true" class="trainMark" fill="none" stroke="none">
+<path fill="#7789ff" stroke="none" d="M16 34h16l8 10h-6l-2-3H16l-2 3H8z"/>
+<path fill="#baedff" stroke="none" d="M11 12Q12 5 24 5t13 7l2 16q0 7-7 9H16q-7-2-7-9z"/>
+<path fill="#5a71d2" stroke="none" d="M10 22q14 5 28 0l1 6q0 8-8 9H17q-8-1-8-9z"/>
+<path fill="#0d1735" stroke="none" d="M15 13q9-3 18 0l1 7q-10 3-20 0z"/>
+<path stroke="#64fff0" stroke-width="3" stroke-linecap="round" d="M20 8h8m-13 20 3 1m15-1-3 1"/>
+<path stroke="white" stroke-width="2" stroke-linecap="round" d="M22 33h4"/>
+</svg></a>
 <nav aria-label="章节">
 <a href="#home" aria-current="location" aria-label="游戏介绍"><svg><use href="#orbit"/></svg><span class="navName">游戏介绍</span></a>
 <a href="#learn" aria-label="玩法体验"><svg><use href="#route"/></svg><span class="navName">玩法体验</span></a>
@@ -50,7 +62,14 @@
 <main>
 <section id="home" class="hero">
 <div class="sky"></div>
-<header class="mast"><strong>STAR<span>LOOP</span></strong><a href="#workbench" class="loadLink"><i></i><span id="loadHint">准备试玩资源</span><svg><use href="#next"/></svg></a></header>
+<header class="mast"><strong><svg viewBox="0 0 48 48" aria-hidden="true" class="trainMark" fill="none" stroke="none">
+<path fill="#7789ff" stroke="none" d="M16 34h16l8 10h-6l-2-3H16l-2 3H8z"/>
+<path fill="#baedff" stroke="none" d="M11 12Q12 5 24 5t13 7l2 16q0 7-7 9H16q-7-2-7-9z"/>
+<path fill="#5a71d2" stroke="none" d="M10 22q14 5 28 0l1 6q0 8-8 9H17q-8-1-8-9z"/>
+<path fill="#0d1735" stroke="none" d="M15 13q9-3 18 0l1 7q-10 3-20 0z"/>
+<path stroke="#64fff0" stroke-width="3" stroke-linecap="round" d="M20 8h8m-13 20 3 1m15-1-3 1"/>
+<path stroke="white" stroke-width="2" stroke-linecap="round" d="M22 33h4"/>
+</svg>STAR<span>LOOP</span></strong><a href="#workbench" class="loadLink"><i></i><span id="loadHint">准备试玩资源</span><svg><use href="#next"/></svg></a></header>
 <div class="cosmos" aria-hidden="true">
 <div class="ring"></div><div class="ring small"></div>
 <div class="orb"><img class="isle" src="assets/island.webp" fetchpriority="high" alt=""></div>
@@ -70,24 +89,24 @@
 <section id="learn" class="duo demo" aria-labelledby="lessonTitle">
 <div class="copy">
 <div class="tag">02 <span></span> 玩法体验</div>
-<h2 id="lessonTitle">接通两处断轨</h2>
-<p id="lessonText" aria-live="polite">点一下发光的卡牌，让它顺时针旋转 90°。相邻的星形接点对齐后，列车就能沿环线出发。</p>
+<h2 id="lessonTitle">接通三处断轨</h2>
+<p id="lessonText" aria-live="polite">点击发光的轨道卡，每次顺时针旋转 90°。沿着箭头接通环线，让列车出发。</p>
 <ol class="stepsBar"><li>铺轨</li><li>瞄准</li><li>补给</li></ol>
 <div class="buttons" id="moves"></div>
 <button class="textBtn" id="resetDemo"><svg><use href="#refresh"/></svg>重新体验</button>
 </div>
 <div class="gameMat">
-<div class="matHead"><span>基地守卫</span><small id="lessonState" role="status">接通 0 / 2</small></div>
+<div class="matHead"><span>基地守卫</span><small id="lessonState" role="status">接通 0 / 3</small></div>
 <div class="trackmap" id="trackmap">
 <div id="railCards" aria-label="环形轨道"></div>
-<img class="base" src="assets/still8.webp" loading="lazy" alt="星球基地">
-<img id="runner" src="assets/still7.webp" alt="巡航列车" loading="lazy">
+<img class="base" src="assets/still8.webp" decoding="async" alt="星球基地">
+<img id="runner" src="assets/still7.webp" alt="巡航列车" decoding="async">
 <div id="shield" hidden></div>
-<img id="enemy" hidden src="assets/still1.webp" loading="lazy" alt="星胶体">
+<img id="enemy" hidden src="assets/still1.webp" decoding="async" alt="星胶体">
 <div id="guidePath" hidden></div>
-<button id="sight" hidden aria-label="拖动准星，或用方向键移动准星，瞄准星胶体" aria-describedby="matFoot"><img src="assets/sight.png" alt=""></button>
+<button id="sight" hidden aria-label="拖动准星，或用方向键移动准星，瞄准星胶体" aria-describedby="matFoot"><i aria-hidden="true"></i><img src="assets/sight.png" alt=""></button>
 </div>
-<div class="matFoot" id="matFoot" aria-live="polite">旋转两张发光的轨道卡</div>
+<div class="matFoot" id="matFoot" aria-live="polite">点击带旋转箭头的卡牌，接通环线</div>
 </div>
 </section>
 <section id="atlas" aria-label="设计图鉴">
@@ -96,22 +115,34 @@
 </nav></div>
 <article id="paper" class="duo reveal">
 <div class="copy"><div class="tag">01 / 04 <span></span> 实体卡牌</div>
-<h2>直行，还是转弯？</h2>
-<p>直轨连接相对的两条边，弯轨连接相邻的两条边。看卡面上的箭头，就知道列车会从哪里驶出。</p>
-<p class="tipLine"><svg><use href="#refresh"/></svg>点击任意卡面，旋转 90°</p></div>
-<div class="paperStage">
-<figure><button class="paperTile" aria-label="旋转直轨"><img src="assets/straight.png" alt="直轨"></button>
-<figcaption>直轨 <span>0°</span></figcaption></figure>
-<figure><button class="paperTile" aria-label="旋转 90 度弯轨"><img src="assets/curve.png" alt="90° 弯轨"></button>
-<figcaption>90° 弯轨 <span>0°</span></figcaption></figure>
+<h2>拼出你的星轨</h2>
+<p id="buildGuide">把轨道卡拖进格子，点击卡面旋转。轨道连成一圈，列车就会沿着你的路线出发。</p>
+<div class="trackSupply" role="group" aria-label="可重复使用的轨道卡">
+<button class="paperTile" id="stockStraight" aria-label="选取直轨" aria-pressed="true"><img src="assets/straight.png" draggable="false" alt=""><span>直轨</span></button>
+<button class="paperTile" id="stockBend" aria-label="选取弯轨" aria-pressed="false"><img src="assets/curve.png" draggable="false" alt=""><span>弯轨</span></button>
+</div>
+</div>
+<div class="paperStage" id="buildStage">
+<div class="buildTools">
+<div id="railStatus" role="status">自由铺轨</div>
+<div role="group" aria-label="拼搭工具">
+<button id="undoRail" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M4 10h11a6 6 0 1 1 0 12" transform="translate(0 -1)"/></svg>撤销</button>
+<button id="clearRail"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1.5 15h11L19 6M10 10v7m4-7v7"/></svg>清空</button>
+<button id="sampleRail"><svg aria-hidden="true"><use href="#grid"/></svg>示例</button>
+</div></div>
+<div class="railSurface" id="railSurface">
+<div id="railGrid" role="group" aria-label="轨道拼搭区" aria-describedby="buildGuide buildHint"></div>
+<img id="diyTrain" hidden src="assets/still7.webp" alt="沿自建轨道行驶的列车" draggable="false">
+</div>
+<div class="buildFooter"><svg aria-hidden="true"><use href="#spark"/></svg><span id="buildHint" aria-live="polite">拖入卡牌，补上发光的空位</span></div>
 </div>
 </article>
 <article id="virtual" class="reveal">
 <div class="tag">02 / 04 <span></span> 虚拟卡牌</div>
-<div class="spread"><h2>下一张，选什么？</h2><div class="seg" id="suits"></div></div>
+<div class="spread"><h2>下一张，选什么？</h2><div class="seg" id="suits" role="group" aria-label="卡牌分类"></div></div>
 <div class="duo cardLab">
-<div class="deckPanel"><div class="hand" id="hand" aria-label="点击卡片查看效果，可左右滑动"></div>
-<div class="deckCaption"><span>左右滑动，点击卡牌查看效果</span><div id="deckLine"><i></i></div></div></div>
+<div class="deckPanel"><div class="hand" id="hand" role="group" aria-label="点击卡片查看效果，可左右滑动"></div>
+<div class="deckCaption"><span>左右滑动浏览全部卡牌</span><div id="deckLine"><i></i></div></div></div>
 <div class="cardInfo"><div class="count" id="cardIndex"></div><h3 id="cardName" aria-live="polite"></h3>
 <p id="cardText"></p><div class="effect" id="effect"></div>
 <button class="textBtn" id="repeat"><svg><use href="#refresh"/></svg>重播效果</button></div>
@@ -135,8 +166,8 @@
 <div class="spread"><h2>读懂战斗界面</h2><span class="keyline">点击任意图层，查看它在对局中的作用</span></div>
 <div class="layersDemo" id="layersDemo">
 <div id="screenDemo">
-<button class="plane" data-level="2" aria-label="暂停菜单"><img src="assets/pause.webp" loading="lazy" alt="暂停菜单"></button>
-<button class="plane" data-level="1" aria-label="战斗信息"><img src="assets/hud.webp" loading="lazy" alt="战斗信息"></button>
+<button class="plane" data-level="2" aria-label="暂停菜单"><img src="assets/pause.webp" decoding="async" alt="暂停菜单"></button>
+<button class="plane" data-level="1" aria-label="战斗信息"><img src="assets/hud.webp" decoding="async" alt="战斗信息"></button>
 <button class="plane" data-level="0" aria-label="场景"><img src="assets/island.webp" alt="场景"></button>
 </div>
 <div class="layerNotes">
@@ -191,6 +222,6 @@
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogtop"><h2 id="dialogTitle"></h2><button class="round" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
 <output id="notice" role="status"></output>
 <dialog id="lightbox" aria-label="设计原图"><form method="dialog"><button aria-label="关闭原图" class="round"><svg><use href="#close"/></svg></button></form><img alt=""></dialog>
-<script src="tour.js"></script><script src="desk.js"></script>
+<script src="tour.js"></script><script src="rail-builder.js"></script><script src="desk.js"></script>
 <script src="engine.js" defer></script><script src="transport.js" defer></script><script src="player.js" defer></script>
 </body></html>

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict'),crypto=require('node:crypto');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file));
 const text=file=>read(file).toString();
-const html=text('index.html'),scripts=['tour','desk','engine','player','transport'];
+const html=text('index.html'),scripts=['tour','rail-builder','desk','engine','player','transport'];
 const player=text('player.js'),tour=text('tour.js');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
@@ -15,7 +15,7 @@ for(const tag of html.matchAll(/(?:href|src)="([^"]+)"/g)){
 for(const n of scripts)new vm.Script(text(n+'.js'),{filename:n+'.js'});
 for(const name of ['canvas','desk','tour']){
  const css=text(name+'.css');
- for(const u of css.matchAll(/url\(["']?([^)"']+)/g))assert(read(u[1]).length);
+ for(const u of css.matchAll(/url\(["']?([^)"']+)/g))assert(u[1].startsWith('#') ? ids.includes(u[1].slice(1)) : read(u[1]).length,u[1]);
  assert.equal(css.split('{').length,css.split('}').length);
 }
 assert.equal((html.match(/class="navName"/g)||[]).length,4);
